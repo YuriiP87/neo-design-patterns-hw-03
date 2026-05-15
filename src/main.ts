@@ -1,56 +1,31 @@
-import { Author } from './models/Author';
-import { Book } from './models/Book';
-import { EBook } from './models/EBook';
-import { Copy } from './models/Copy';
-import { Reader } from './models/Reader';
-import { Library } from './models/Library';
-import { BorrowService } from './services/BorrowService';
-// import { AbstractBook } from './models/AbstractBook';
+import { PaymentProviderFactory } from "./core/PaymentProviderFactory";
+import { PaymentContext } from "./app/PaymentContext";
 
-// Створення автора та книг
-const author = new Author('John Doe');
-const book = new Book('The Great Book', 2020, author);
-const ebook = new EBook('Digital Book', 2021, author, 'https://example.com/ebook');
+import { StripeFactory } from "./providers/stripe/StripeFactory";
+import { PaypalFactory } from "./providers/paypal/PaypalFactory";
+import { AppleFactory } from "./providers/apple/AppleFactory";
 
-// Створення копій
-const copy1 = new Copy(book);
-const copy2 = new Copy(book);
+const providerName = process.argv[2];
 
-// Створення читача
-const reader = new Reader('1', 'Alice');
+let factory: PaymentProviderFactory;
 
-// Створення бібліотеки та додавання об'єктів
-const library = new Library();
+switch (providerName) {
+  case "stripe":
+    factory = new StripeFactory();
+    break;
 
-library.addAuthor(author);
-library.addBook(book);
-library.addBook(ebook);
-library.addCopy(copy1);
-library.addCopy(copy2);
-library.addReader(reader);
+  case "paypal":
+    factory = new PaypalFactory();
+    break;
 
-// Створення сервісу позичання
-const borrowService = new BorrowService();
+  case "apple":
+    factory = new AppleFactory();
+    break;
 
-// Демонстрація позичання
-console.log('Attempting to borrow copy1...');
-const borrowResult1 = borrowService.borrow(reader, copy1);
-console.log(`Borrow result: ${borrowResult1}`);
+  default:
+    throw new Error("Unknown payment provider. Use: stripe, paypal, or apple");
+}
 
-console.log('Attempting to borrow copy1 again...');
-const borrowResult2 = borrowService.borrow(reader, copy1);
-console.log(`Borrow result: ${borrowResult2}`);
+const paymentContext = new PaymentContext(factory);
 
-// Демонстрація повернення
-console.log('Attempting to return copy1...');
-borrowService.returnBook(reader, copy1);
-console.log(`Copy1 is available: ${copy1.isCopyAvailable()}`);
-
-// Демонстрація поліморфізму
-console.log('\nBook descriptions:');
-console.log(book.getDescription());
-console.log(ebook.getDescription());
-
-// Спроба створити AbstractBook
-// const abstractBook = new AbstractBook('Test', 2022);
-// Повинно викликати помилку компіляції, тому що AbstractBook є abstract class.
+paymentContext.processPayment(100);

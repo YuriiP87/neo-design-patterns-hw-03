@@ -1,7 +1,17 @@
 {
+  "name": "neo-design-patterns-hw-03",
+  "version": "1.0.0",
+  "description": "Payment system architecture using Factory Method and Abstract Factory patterns",
+  "main": "index.js",
+  "scripts": {
+    "start:stripe": "npx ts-node src/main.ts stripe",
+    "start:paypal": "npx ts-node src/main.ts paypal",
+    "start:apple": "npx ts-node src/main.ts apple",
+    "build": "tsc"
+  },
   "devDependencies": {
-    "@types/node": "^25.6.2",
+    "@types/node": "^22.0.0",
     "ts-node": "^10.9.2",
-    "typescript": "^6.0.3"
+    "typescript": "^5.0.0"
   }
 }
